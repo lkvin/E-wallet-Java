@@ -1,6 +1,7 @@
 package domain.account;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.Objects;
 import domain.Money;
@@ -62,9 +63,55 @@ public abstract class WalleAccount {
 
     public abstract BigDecimal calculateTransferFee(BigDecimal amount);
     public abstract BigDecimal calculateWithdrawalFee(BigDecimal amount);
+    public abstract BigDecimal getDialyTransferLimit();
 
+    public String getAccountId() {
+        return accountId;
+    }
 
+    public String getOwnerName() {
+        return ownerName;
+    }
 
+    public Currency getCurrency() {
+        return currency;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    public void freeze() {
+        if (status == AccountStatus.CLOSED) {
+            throw new IllegalStateException("Cannot freeze a closed account: " + accountId);
+        }
+        status = AccountStatus.FROZEN;
+    }
+
+    public void activate() {
+        if (status == AccountStatus.CLOSED) {
+            throw new IllegalStateException("Cannot activate a closed account: " + accountId);
+        }
+        status = AccountStatus.ACTIVE;
+    }
+
+    public void close() {
+        status = AccountStatus.CLOSED;
+    }
+
+    public static BigDecimal scaleForCurrency(BigDecimal value, Currency currency) {
+        Objects.requireNonNull(value, "value must not be null");
+        Objects.requireNonNull(currency, "currency must not be null");
+        int digits = currency.getDefaultFractionDigits();
+        if (digits < 0) {
+            return value;
+        }
+        return value.setScale(digits, RoundingMode.HALF_UP);
+    }
 
 
 

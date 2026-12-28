@@ -1,6 +1,8 @@
 package domain;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Currency;
 import java.util.Objects;
 
 public final class Money {
@@ -25,5 +27,14 @@ public final class Money {
 
     public static BigDecimal requirePositive(BigDecimal value, String fieldName) {
         return requireAtLeast(value, BigDecimal.ZERO, false, fieldName);
+    }
+    public static BigDecimal scaleForCurrency(BigDecimal value, Currency currency) {
+        Objects.requireNonNull(value, "value must not be null");
+        Objects.requireNonNull(currency, "currency must not be null");
+        int digits = currency.getDefaultFractionDigits();
+        if (digits < 0) {
+            return value;
+        }
+        return value.setScale(digits, RoundingMode.HALF_UP);
     }
 }
